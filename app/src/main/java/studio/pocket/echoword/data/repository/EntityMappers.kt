@@ -76,6 +76,13 @@ internal fun CardEntity.toSchedulerCard(): SchedulerCard = SchedulerCard(
     lastReviewAtEpochSeconds = lastReviewTime,
 )
 
+internal fun CardEntity.toQueuedCard(): QueuedCard = QueuedCard(
+    card = toSchedulerCard(),
+    wordId = wordId,
+    cardKind = cardKind.toCardKind(),
+    clozeOrdinal = clozeOrdinal,
+)
+
 internal fun RevlogDraft.toEntity(): RevlogEntity = RevlogEntity(
     cardId = cardId,
     reviewedAtEpochSeconds = answeredAtEpochSeconds,

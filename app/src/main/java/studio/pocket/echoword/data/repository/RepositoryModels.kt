@@ -1,6 +1,7 @@
 package studio.pocket.echoword.data.repository
 
 import studio.pocket.echoword.scheduler.CardKind
+import studio.pocket.echoword.scheduler.SchedulerCard
 
 data class WordDraft(
     val word: String,
@@ -28,4 +29,11 @@ data class CardInsertDraft(
     val desiredRetention: Double,
     val clozeOrdinal: Int?,
     val isActive: Boolean = true,
+)
+
+data class QueuedCard(
+    val card: SchedulerCard,
+    val wordId: Long,
+    val cardKind: CardKind,
+    val clozeOrdinal: Int,
 )

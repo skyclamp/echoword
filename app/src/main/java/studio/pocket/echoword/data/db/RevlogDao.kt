@@ -22,6 +22,20 @@ interface RevlogDao {
         endEpochSeconds: Long,
     ): Int
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM revlog
+        WHERE reviewedAtEpochSeconds >= :startEpochSeconds
+          AND reviewedAtEpochSeconds < :endEpochSeconds
+          AND reviewKind = :reviewKind
+        """,
+    )
+    suspend fun countReviewedBetweenByKind(
+        startEpochSeconds: Long,
+        endEpochSeconds: Long,
+        reviewKind: Int,
+    ): Int
+
     @Query("SELECT * FROM revlog WHERE cardId = :cardId ORDER BY reviewedAtEpochSeconds DESC, id DESC LIMIT 1")
     suspend fun latestForCard(cardId: Long): RevlogEntity?
 }
