@@ -419,8 +419,9 @@ Tasks:
    - `meaning_en`;
    - `example`;
    - `cloze`;
-   - `audio_uri`;
-   - `tags`.
+    - `audio_uri`;
+    - `tags`.
+    - `tags` uses `|` as the in-field delimiter.
    - Use platform/JDK parsing only unless this decision is explicitly revisited.
    - Cover CSV edge cases in tests: UTF-8 BOM, CRLF, quoted commas, escaped quotes, embedded newlines, empty trailing fields, and blank optional columns.
 3. Implement import staging:

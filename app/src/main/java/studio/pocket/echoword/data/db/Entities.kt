@@ -8,9 +8,7 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "words",
-    indices = [
-        Index(value = ["word"], unique = true),
-    ],
+    indices = [Index(value = ["word"])],
 )
 data class WordEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

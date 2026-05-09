@@ -16,13 +16,9 @@ class WordRepository(
         draft: WordDraft,
         nowEpochSeconds: Long,
     ): Long {
-        val insertedId = wordDao.insertIgnore(draft.toEntity(nowEpochSeconds))
-        if (insertedId != IGNORED_INSERT_ID) {
-            return insertedId
-        }
-
-        val existing = requireNotNull(wordDao.findByWord(draft.word)) {
-            "Word insert was ignored but no existing word was found: ${draft.word}"
+        val existing = wordDao.findByWord(draft.word)
+        if (existing == null) {
+            return wordDao.insertIgnore(draft.toEntity(nowEpochSeconds))
         }
         val updatedRows = wordDao.updateContent(
             id = existing.id,
@@ -37,9 +33,5 @@ class WordRepository(
         )
         require(updatedRows == 1) { "Expected to update one word row, updated $updatedRows" }
         return existing.id
-    }
-
-    private companion object {
-        private const val IGNORED_INSERT_ID = -1L
     }
 }

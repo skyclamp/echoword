@@ -1,0 +1,3 @@
+word,phonetic,meaning_cn,meaning_en,example,cloze,audio_uri,tags
+abandon,/əˈbændən/,放弃;抛弃,leave behind,She would never abandon her team.,She would never {{c1::abandon}} her team.,audio/abandon.wav,cet4|verb
+brief,/briːf/,简短的,short,Keep the answer brief.,Keep the answer {{c1::brief}}.,,cet4|adjective

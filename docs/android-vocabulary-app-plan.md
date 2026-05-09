@@ -205,6 +205,7 @@ word,phonetic,meaning_cn,meaning_en,example,cloze,audio_uri,tags
 Import behavior:
 
 - `word` is the only universally required field.
+- `tags` uses `|` as the in-field delimiter, for example `cet4|verb`.
 - Rows missing data for a selected card kind are still imported, but that card kind is not generated for that word.
 - Duplicate words should trigger an import-time choice instead of being silently skipped or overwritten. The choice is per import and is not remembered as a default.
 - When updating an existing duplicate word, keep existing renderable card progress, add newly available card kinds, and mark cards inactive if the new data no longer allows them to render. Do not delete their progress.

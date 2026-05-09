@@ -13,6 +13,9 @@ interface CardDao {
     @Query("SELECT * FROM cards WHERE wordId = :wordId AND isActive = 1 ORDER BY cardKind, clozeOrdinal")
     suspend fun getActiveCardsForWord(wordId: Long): List<CardEntity>
 
+    @Query("SELECT * FROM cards WHERE wordId = :wordId ORDER BY cardKind, clozeOrdinal")
+    suspend fun getCardsForWord(wordId: Long): List<CardEntity>
+
     @Query(
         """
         SELECT * FROM cards
@@ -109,5 +112,11 @@ interface CardDao {
     suspend fun deactivateCardsForWordKinds(
         wordId: Long,
         cardKinds: List<String>,
+    ): Int
+
+    @Query("UPDATE cards SET isActive = :isActive WHERE id = :id")
+    suspend fun setCardActive(
+        id: Long,
+        isActive: Boolean,
     ): Int
 }
