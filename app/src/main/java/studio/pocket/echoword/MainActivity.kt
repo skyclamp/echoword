@@ -10,9 +10,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            EchoWordTheme {
-                EchoWordApp()
+                EchoWordTheme {
+                    EchoWordApp((application as EchoWordApplication).container)
+                }
             }
         }
-    }
 }

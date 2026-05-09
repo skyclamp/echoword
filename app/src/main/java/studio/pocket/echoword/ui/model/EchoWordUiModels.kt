@@ -1,5 +1,7 @@
 package studio.pocket.echoword.ui.model
 
+import studio.pocket.echoword.scheduler.Rating
+
 data class HomeUiState(
     val newDue: Int,
     val reviewDue: Int,
@@ -26,6 +28,7 @@ data class StudyCardUiState(
 )
 
 data class AnswerButtonUiState(
+    val rating: Rating,
     val label: String,
     val intervalLabel: String,
 )

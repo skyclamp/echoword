@@ -1,17 +1,23 @@
 package studio.pocket.echoword.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import studio.pocket.echoword.ui.demo.DemoUiStates
+import studio.pocket.echoword.AppContainer
 import studio.pocket.echoword.ui.screens.HomeScreen
 import studio.pocket.echoword.ui.screens.ImportScreen
 import studio.pocket.echoword.ui.screens.SettingsScreen
@@ -30,8 +36,25 @@ private enum class EchoWordRoute(
 }
 
 @Composable
-fun EchoWordApp() {
+fun EchoWordApp(container: AppContainer) {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val viewModel: EchoWordAppViewModel = viewModel(
+        factory = EchoWordViewModelFactory(container),
+    )
+    val zipPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            viewModel.importZipPackage(input.readBytes())
+        }
+    }
+    val homeState by viewModel.homeState.collectAsState()
+    val studyState by viewModel.studyState.collectAsState()
+    val importState by viewModel.importState.collectAsState()
+    val wordListState by viewModel.wordListState.collectAsState()
+    val settingsState by viewModel.settingsState.collectAsState()
 
     NavHost(
         navController = navController,
@@ -40,9 +63,12 @@ fun EchoWordApp() {
         composable(EchoWordRoute.Home.route) {
             AppScaffold(title = EchoWordRoute.Home.title) { padding ->
                 HomeScreen(
-                    state = DemoUiStates.home,
+                    state = homeState,
                     padding = padding,
-                    onStartStudy = { navController.navigateSingleTop(EchoWordRoute.Study) },
+                    onStartStudy = {
+                        viewModel.startStudySession()
+                        navController.navigateSingleTop(EchoWordRoute.Study)
+                    },
                     onImport = { navController.navigateSingleTop(EchoWordRoute.Import) },
                     onWordList = { navController.navigateSingleTop(EchoWordRoute.WordList) },
                     onSettings = { navController.navigateSingleTop(EchoWordRoute.Settings) },
@@ -52,26 +78,28 @@ fun EchoWordApp() {
         composable(EchoWordRoute.Study.route) {
             AppScaffold(title = EchoWordRoute.Study.title) { padding ->
                 StudyScreen(
-                    state = DemoUiStates.studyAnswer,
+                    state = studyState,
                     padding = padding,
-                    onShowAnswer = {},
-                    onRate = {},
+                    onShowAnswer = viewModel::showAnswer,
+                    onRate = { viewModel.answer(it.rating) },
                 )
             }
         }
         composable(EchoWordRoute.Import.route) {
             AppScaffold(title = EchoWordRoute.Import.title) { padding ->
                 ImportScreen(
-                    state = DemoUiStates.importSummary,
+                    state = importState,
                     padding = padding,
-                    onPickPackage = {},
+                    onPickPackage = {
+                        zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                    },
                 )
             }
         }
         composable(EchoWordRoute.WordList.route) {
             AppScaffold(title = EchoWordRoute.WordList.title) { padding ->
                 WordListScreen(
-                    state = DemoUiStates.wordList,
+                    state = wordListState,
                     padding = padding,
                 )
             }
@@ -79,7 +107,7 @@ fun EchoWordApp() {
         composable(EchoWordRoute.Settings.route) {
             AppScaffold(title = EchoWordRoute.Settings.title) { padding ->
                 SettingsScreen(
-                    state = DemoUiStates.settings,
+                    state = settingsState,
                     padding = padding,
                 )
             }

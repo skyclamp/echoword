@@ -70,6 +70,7 @@ object DemoUiStates {
         .sortedBy { it.rating.number }
         .map { preview ->
             AnswerButtonUiState(
+                rating = preview.rating,
                 label = preview.rating.toDisplayLabel(),
                 intervalLabel = preview.intervalLabel,
             )

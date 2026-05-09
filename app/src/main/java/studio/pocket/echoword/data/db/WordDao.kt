@@ -15,6 +15,9 @@ interface WordDao {
     @Query("SELECT * FROM words WHERE word = :word LIMIT 1")
     suspend fun findByWord(word: String): WordEntity?
 
+    @Query("SELECT COUNT(*) FROM words")
+    suspend fun countWords(): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnore(word: WordEntity): Long
 
