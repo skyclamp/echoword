@@ -1,0 +1,27 @@
+package studio.pocket.echoword.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+
+@Dao
+interface RevlogDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(revlog: RevlogEntity): Long
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM revlog
+        WHERE reviewedAtEpochSeconds >= :startEpochSeconds
+          AND reviewedAtEpochSeconds < :endEpochSeconds
+        """,
+    )
+    suspend fun countReviewedBetween(
+        startEpochSeconds: Long,
+        endEpochSeconds: Long,
+    ): Int
+
+    @Query("SELECT * FROM revlog WHERE cardId = :cardId ORDER BY reviewedAtEpochSeconds DESC, id DESC LIMIT 1")
+    suspend fun latestForCard(cardId: Long): RevlogEntity?
+}
