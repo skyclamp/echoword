@@ -55,6 +55,6 @@ class StudyCardRenderer {
         ClozePattern.replace(this) { match -> match.groupValues[2] }
 
     private companion object {
-        private val ClozePattern = Regex("""\{\{c(\d+)::(.*?)(?:::[^}]*)?}}""")
+        private val ClozePattern = Regex("""\{\{c(\d+)::(.*?)(?:::[^}]*)?\}\}""")
     }
 }

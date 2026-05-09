@@ -1,3 +1,7 @@
+*.jks
+app/release/
+docs/assets/
+
 *.iml
 .gradle
 /local.properties

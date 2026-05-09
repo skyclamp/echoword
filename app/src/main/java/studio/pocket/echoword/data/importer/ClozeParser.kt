@@ -1,7 +1,7 @@
 package studio.pocket.echoword.data.importer
 
 object ClozeParser {
-    private val ClozePattern = Regex("""\{\{c(\d+)::(.*?)}}""", setOf(RegexOption.DOT_MATCHES_ALL))
+    private val ClozePattern = Regex("""\{\{c(\d+)::(.*?)\}\}""", setOf(RegexOption.DOT_MATCHES_ALL))
 
     fun parse(cloze: String?): ClozeParseResult {
         if (cloze.isNullOrBlank()) {
