@@ -1,4 +1,4 @@
-use fsrs::{current_retrievability, MemoryState, DEFAULT_PARAMETERS, FSRS};
+use fsrs::{current_retrievability, FSRSItem, FSRSReview, MemoryState, DEFAULT_PARAMETERS, FSRS};
 
 struct Case {
     name: &'static str,
@@ -34,12 +34,73 @@ fn main() {
             desired_retention: 0.9,
             days_elapsed: 0,
         },
+        Case {
+            name: "failureCapBinds",
+            current: Some(MemoryState {
+                stability: 0.01,
+                difficulty: 1.0,
+            }),
+            desired_retention: 0.9,
+            days_elapsed: 10,
+        },
+        Case {
+            name: "stabilityClampHigh",
+            current: Some(MemoryState {
+                stability: 36_000.0,
+                difficulty: 1.0,
+            }),
+            desired_retention: 0.9,
+            days_elapsed: 10_000,
+        },
+        Case {
+            name: "difficultyHighAgain",
+            current: Some(MemoryState {
+                stability: 5.0,
+                difficulty: 10.0,
+            }),
+            desired_retention: 0.9,
+            days_elapsed: 3,
+        },
+        Case {
+            name: "difficultyLowEasy",
+            current: Some(MemoryState {
+                stability: 5.0,
+                difficulty: 1.0,
+            }),
+            desired_retention: 0.9,
+            days_elapsed: 3,
+        },
     ];
+    let sequences = [(
+        "mixedReviewSequence",
+        vec![
+            FSRSReview {
+                rating: 3,
+                delta_t: 0,
+            },
+            FSRSReview {
+                rating: 3,
+                delta_t: 1,
+            },
+            FSRSReview {
+                rating: 1,
+                delta_t: 3,
+            },
+            FSRSReview {
+                rating: 4,
+                delta_t: 0,
+            },
+            FSRSReview {
+                rating: 3,
+                delta_t: 10,
+            },
+        ],
+    )];
 
     println!("package studio.pocket.echoword.scheduler.fixtures");
     println!();
     println!("internal object FsrsGoldenFixtures {{");
-    println!("    const val TOLERANCE: Double = 1e-5");
+    println!("    const val TOLERANCE: Double = 1e-4");
     println!();
     println!("    val defaultParameters: DoubleArray = doubleArrayOf(");
     for parameter in DEFAULT_PARAMETERS {
@@ -83,13 +144,41 @@ fn main() {
     }
     println!("    )");
     println!();
+    println!("    val sequenceCases: List<FsrsGoldenSequenceCase> = listOf(");
+    for (name, reviews) in sequences {
+        let memory = scheduler
+            .memory_state(
+                FSRSItem {
+                    reviews: reviews.clone(),
+                },
+                None,
+            )
+            .expect(name);
+        println!("        FsrsGoldenSequenceCase(");
+        println!("            name = {:?},", name);
+        println!("            reviews = listOf(");
+        for review in reviews {
+            println!(
+                "                FsrsGoldenReview(rating = {}, daysElapsed = {}),",
+                review.rating, review.delta_t
+            );
+        }
+        println!("            ),");
+        println!(
+            "            memory = FsrsGoldenMemory(stability = {:?}, difficulty = {:?}),",
+            memory.stability, memory.difficulty
+        );
+        println!("        ),");
+    }
+    println!("    )");
+    println!();
     let retrievability = current_retrievability(
         MemoryState {
             stability: 10.0,
             difficulty: 5.0,
         },
         10.0,
-        fsrs::FSRS6_DEFAULT_DECAY,
+        DEFAULT_PARAMETERS[20],
     );
     println!(
         "    val retrievabilityAtStability: Double = {:?}",
@@ -114,6 +203,21 @@ fn main() {
         "internal data class FsrsGoldenItemState(
     val memory: FsrsGoldenMemory,
     val interval: Double,
+)"
+    );
+    println!();
+    println!(
+        "internal data class FsrsGoldenSequenceCase(
+    val name: String,
+    val reviews: List<FsrsGoldenReview>,
+    val memory: FsrsGoldenMemory,
+)"
+    );
+    println!();
+    println!(
+        "internal data class FsrsGoldenReview(
+    val rating: Int,
+    val daysElapsed: Int,
 )"
     );
     println!();

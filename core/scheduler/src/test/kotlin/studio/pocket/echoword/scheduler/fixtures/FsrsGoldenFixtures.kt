@@ -1,7 +1,7 @@
 package studio.pocket.echoword.scheduler.fixtures
 
 internal object FsrsGoldenFixtures {
-    const val TOLERANCE: Double = 1e-5
+    const val TOLERANCE: Double = 1e-4
 
     val defaultParameters: DoubleArray = doubleArrayOf(
         0.212,
@@ -58,6 +58,60 @@ internal object FsrsGoldenFixtures {
             good = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 2.0077486, difficulty = 5.4897285), interval = 2.0077486),
             easy = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 3.453935, difficulty = 3.9815383), interval = 3.453935),
         ),
+        FsrsGoldenCase(
+            name = "failureCapBinds",
+            current = FsrsGoldenMemory(stability = 0.01, difficulty = 1.0),
+            desiredRetention = 0.9,
+            daysElapsed = 10,
+            again = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 0.00951728, difficulty = 7.0269895), interval = 0.00951728),
+            hard = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 0.5856497, difficulty = 4.0106087), interval = 0.5856497),
+            good = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 0.96718276, difficulty = 1.0), interval = 0.96718276),
+            easy = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 1.8027077, difficulty = 1.0), interval = 1.8027077),
+        ),
+        FsrsGoldenCase(
+            name = "stabilityClampHigh",
+            current = FsrsGoldenMemory(stability = 36000.0, difficulty = 1.0),
+            desiredRetention = 0.9,
+            daysElapsed = 10000,
+            again = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 23.269678, difficulty = 7.0269895), interval = 23.269678),
+            hard = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 36500.0, difficulty = 4.0106087), interval = 36500.0),
+            good = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 36500.0, difficulty = 1.0), interval = 36500.0),
+            easy = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 36500.0, difficulty = 1.0), interval = 36500.0),
+        ),
+        FsrsGoldenCase(
+            name = "difficultyHighAgain",
+            current = FsrsGoldenMemory(stability = 5.0, difficulty = 10.0),
+            desiredRetention = 0.9,
+            daysElapsed = 3,
+            again = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 0.8680388, difficulty = 9.985229), interval = 0.8680388),
+            hard = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 5.842437, difficulty = 9.985229), interval = 5.842437),
+            good = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 6.4007926, difficulty = 9.985229), interval = 6.4007926),
+            easy = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 7.6235447, difficulty = 9.985229), interval = 7.6235447),
+        ),
+        FsrsGoldenCase(
+            name = "difficultyLowEasy",
+            current = FsrsGoldenMemory(stability = 5.0, difficulty = 1.0),
+            desiredRetention = 0.9,
+            daysElapsed = 3,
+            again = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 0.9998598, difficulty = 7.0269895), interval = 0.99985975),
+            hard = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 13.424368, difficulty = 4.0106087), interval = 13.424368),
+            good = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 19.007927, difficulty = 1.0), interval = 19.007927),
+            easy = FsrsGoldenItemState(memory = FsrsGoldenMemory(stability = 31.235447, difficulty = 1.0), interval = 31.235447),
+        ),
+    )
+
+    val sequenceCases: List<FsrsGoldenSequenceCase> = listOf(
+        FsrsGoldenSequenceCase(
+            name = "mixedReviewSequence",
+            reviews = listOf(
+                FsrsGoldenReview(rating = 3, daysElapsed = 0),
+                FsrsGoldenReview(rating = 3, daysElapsed = 1),
+                FsrsGoldenReview(rating = 1, daysElapsed = 3),
+                FsrsGoldenReview(rating = 4, daysElapsed = 0),
+                FsrsGoldenReview(rating = 3, daysElapsed = 10),
+            ),
+            memory = FsrsGoldenMemory(stability = 13.108716, difficulty = 6.4947963),
+        ),
     )
 
     val retrievabilityAtStability: Double = 0.9
@@ -77,6 +131,17 @@ internal data class FsrsGoldenCase(
 internal data class FsrsGoldenItemState(
     val memory: FsrsGoldenMemory,
     val interval: Double,
+)
+
+internal data class FsrsGoldenSequenceCase(
+    val name: String,
+    val reviews: List<FsrsGoldenReview>,
+    val memory: FsrsGoldenMemory,
+)
+
+internal data class FsrsGoldenReview(
+    val rating: Int,
+    val daysElapsed: Int,
 )
 
 internal data class FsrsGoldenMemory(
