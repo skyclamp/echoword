@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "EchoWord"
 include(":app")
+include(":core:scheduler")
