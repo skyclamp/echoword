@@ -15,7 +15,7 @@ Accepted planning baseline after interview round 7. This document records the ag
 | Area | Decision |
 | --- | --- |
 | MVP scope | Review-only learning loop. The app should focus on studying an existing/imported vocabulary set, not full dictionary/wordbook management. |
-| Word source | Bundled sample word data and CSV import. |
+| Word source | Bundled sample word data and ZIP package import containing `words.csv` and optional `audio/`. |
 | Initial card kinds | `word_to_meaning`, `meaning_to_word`, `audio_to_word`, `cloze_example`. |
 | Scheduling fidelity | Anki-like: FSRS default parameters, learning/relearning steps, 4 AM day rollover, revlog, interval display, and simplified same-word burying where useful. |
 | Android architecture | Jetpack Compose + MVVM + Room. |
@@ -42,7 +42,7 @@ Accepted planning baseline after interview round 7. This document records the ag
 | Import feedback | Summary only after import: imported/skipped/failed counts. |
 | Deck scope | Single global word pool and single global review queue. |
 | Word list | Add a read-only word list to confirm imported words. |
-| Dependency strategy | Pragmatic dependencies: DataStore, Navigation Compose, KSP, and necessary CSV/media helpers. |
+| Dependency strategy | DataStore, Navigation Compose, KSP, and platform APIs for ZIP/CSV/audio unless revisited. |
 | Config storage | DataStore Preferences. |
 | Plan review | Ask a `claude-opus-4.7` subagent to critique the plan before implementation starts. |
 | ZIP validation | Strict safe validation internally, with summary-only UI feedback. |
@@ -57,7 +57,7 @@ Accepted planning baseline after interview round 7. This document records the ag
 | Timezone policy | Store the collection creation timezone and use that timezone with 4 AM rollover for due-day calculations. |
 | Room migrations | During development, destructive migration is acceptable; before release, replace it with explicit migrations. |
 | UI language | Simplified Chinese. |
-| Git workflow | Do not proactively run `git add` or `git commit`. |
+| Git workflow | Superseded by the development guide: implementation may auto-commit coherent user-visible feature slices on the current branch. |
 | Test workflow | Do not run the full test suite unless explicitly requested. |
 
 ## Proposed MVP user experience
@@ -111,7 +111,7 @@ Room should keep the Anki concepts that affect scheduling, while simplifying eve
 | Entity | Key fields |
 | --- | --- |
 | `WordEntity` | `id`, `word`, `phonetic`, `meaningCn`, `meaningEn`, `example`, `cloze`, `audioUri`, `tags`, `createdAt`, `updatedAt` |
-| `CardEntity` | `id`, `wordId`, `cardKind`, `ctype`, `queue`, `due`, `intervalDays`, `easeFactor`, `reps`, `lapses`, `remainingSteps`, `stability`, `difficulty`, `desiredRetention`, `decay`, `lastReviewTime`, `customData`, `isActive`, `clozeOrdinal` |
+| `CardEntity` | `id`, `wordId`, `cardKind`, `ctype`, `queue`, `due`, `intervalDays`, `easeFactor`, `reps`, `lapses`, `remainingSteps`, `stability`, `difficulty`, `desiredRetention`, `decay`, `lastReviewTime`, `customData`, `isActive`, `clozeOrdinal`. `easeFactor` is retained for Anki-style compatibility/revlog semantics, not as the primary FSRS scheduling input. |
 | `RevlogEntity` | `id`, `cardId`, `rating`, `interval`, `lastInterval`, `factor`, `takenMillis`, `reviewKind` |
 | DataStore Preferences | `collectionCreatedAt`, `collectionTimezone`, `rolloverHour`, `newPerDay`, `reviewsPerDay`, `desiredRetention`, `sameWordBuryEnabled`, `learnAheadSeconds`, learning step settings |
 
@@ -180,7 +180,7 @@ Room should keep the Anki concepts that affect scheduling, while simplifying eve
 
 ### Phase 5: Import/settings/polish
 
-- Build CSV import UI.
+- Build ZIP package import UI.
 - Add basic settings for daily limits, desired retention, and same-word bury.
 - Add lightweight progress indicators and empty states.
 
