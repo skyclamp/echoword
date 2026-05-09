@@ -122,12 +122,15 @@ class EchoWordAppViewModel(
         }
     }
 
-    fun importZipPackage(zipBytes: ByteArray) {
+    fun importZipPackage(
+        zipBytes: ByteArray,
+        duplicateMode: DuplicateMode,
+    ) {
         viewModelScope.launch {
             val settings = container.settingsRepository.settings.first()
             val plan = VocabularyZipReader().read(
                 input = ByteArrayInputStream(zipBytes),
-                duplicateMode = DuplicateMode.Update,
+                duplicateMode = duplicateMode,
             )
             val summary = if (plan.issues.any { it.severity == studio.pocket.echoword.data.importer.ImportIssueSeverity.Error }) {
                 plan.stagingSummary()

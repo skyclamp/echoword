@@ -31,17 +31,16 @@ class StudySessionUseCase(
             endEpochSeconds = timing.nextDayAtEpochSeconds,
             reviewKind = ReviewKind.Review,
         )
-        val learningDoneToday = revlogRepository.countReviewedBetweenByKind(
+        val learningDoneToday = revlogRepository.countFirstLearningCardsBetween(
             startEpochSeconds = dayStartEpochSeconds,
             endEpochSeconds = timing.nextDayAtEpochSeconds,
-            reviewKind = ReviewKind.Learning,
         )
         val remainingReviews = max(config.reviewsPerDay - reviewsDoneToday, 0)
         val remainingNew = max(config.newPerDay - learningDoneToday, 0)
 
         val queued = planner.plan(
             intradayLearning = queueRepository.dueIntradayLearning(
-                nowEpochSeconds = timing.nowEpochSeconds,
+                nowEpochSeconds = timing.nowEpochSeconds + config.learnAheadSeconds,
                 limit = UNCAPPED_LEARNING_LIMIT,
             ),
             dayLearning = queueRepository.dueDayLearning(

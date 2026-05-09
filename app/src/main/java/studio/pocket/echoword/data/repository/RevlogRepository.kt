@@ -20,4 +20,13 @@ class RevlogRepository(
         endEpochSeconds = endEpochSeconds,
         reviewKind = reviewKind.code,
     )
+
+    suspend fun countFirstLearningCardsBetween(
+        startEpochSeconds: Long,
+        endEpochSeconds: Long,
+    ): Int = revlogDao.countFirstLearningCardsBetween(
+        startEpochSeconds = startEpochSeconds,
+        endEpochSeconds = endEpochSeconds,
+        learningReviewKind = ReviewKind.Learning.code,
+    )
 }

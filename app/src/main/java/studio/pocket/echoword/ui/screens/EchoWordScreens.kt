@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import studio.pocket.echoword.ui.demo.DemoUiStates
+import studio.pocket.echoword.data.importer.DuplicateMode
 import studio.pocket.echoword.ui.model.AnswerButtonUiState
 import studio.pocket.echoword.ui.model.HomeUiState
 import studio.pocket.echoword.ui.model.ImportUiState
@@ -124,6 +125,8 @@ fun StudyScreen(
 fun ImportScreen(
     state: ImportUiState,
     padding: PaddingValues,
+    duplicateMode: DuplicateMode,
+    onDuplicateModeChange: (DuplicateMode) -> Unit,
     onPickPackage: () -> Unit,
 ) {
     ScreenColumn(padding = padding) {
@@ -135,6 +138,11 @@ fun ImportScreen(
         Text(
             text = "MVP 接受根目录 words.csv 和 audio/ 下的音频文件。",
             style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("重复单词处理", style = MaterialTheme.typography.titleMedium)
+        DuplicateModeSelector(
+            selected = duplicateMode,
+            onSelected = onDuplicateModeChange,
         )
         PrimaryActionButton("选择词库 ZIP", onPickPackage)
         SummaryCard(
@@ -155,6 +163,29 @@ fun ImportScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DuplicateModeSelector(
+    selected: DuplicateMode,
+    onSelected: (DuplicateMode) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DuplicateMode.entries.forEach { mode ->
+            OutlinedButton(
+                onClick = { onSelected(mode) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = if (mode == selected) {
+                        "✓ ${mode.toDisplayLabel()}"
+                    } else {
+                        mode.toDisplayLabel()
+                    },
+                )
             }
         }
     }
@@ -408,6 +439,12 @@ private fun PrimaryActionButton(
     }
 }
 
+private fun DuplicateMode.toDisplayLabel(): String = when (this) {
+    DuplicateMode.Skip -> "跳过重复单词"
+    DuplicateMode.Update -> "更新重复单词并保留进度"
+    DuplicateMode.CreateDuplicate -> "创建重复副本"
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
@@ -456,6 +493,8 @@ private fun ImportSummaryPreview() {
         ImportScreen(
             state = DemoUiStates.importSummary,
             padding = PaddingValues(),
+            duplicateMode = DuplicateMode.Update,
+            onDuplicateModeChange = {},
             onPickPackage = {},
         )
     }

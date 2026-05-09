@@ -10,6 +10,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -18,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import studio.pocket.echoword.AppContainer
+import studio.pocket.echoword.data.importer.DuplicateMode
 import studio.pocket.echoword.ui.screens.HomeScreen
 import studio.pocket.echoword.ui.screens.ImportScreen
 import studio.pocket.echoword.ui.screens.SettingsScreen
@@ -39,6 +43,7 @@ private enum class EchoWordRoute(
 fun EchoWordApp(container: AppContainer) {
     val navController = rememberNavController()
     val context = LocalContext.current
+    var importDuplicateMode by remember { mutableStateOf(DuplicateMode.Update) }
     val viewModel: EchoWordAppViewModel = viewModel(
         factory = EchoWordViewModelFactory(container),
     )
@@ -47,7 +52,7 @@ fun EchoWordApp(container: AppContainer) {
     ) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         context.contentResolver.openInputStream(uri)?.use { input ->
-            viewModel.importZipPackage(input.readBytes())
+            viewModel.importZipPackage(input.readBytes(), importDuplicateMode)
         }
     }
     val homeState by viewModel.homeState.collectAsState()
@@ -90,6 +95,8 @@ fun EchoWordApp(container: AppContainer) {
                 ImportScreen(
                     state = importState,
                     padding = padding,
+                    duplicateMode = importDuplicateMode,
+                    onDuplicateModeChange = { importDuplicateMode = it },
                     onPickPackage = {
                         zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                     },
